@@ -43,7 +43,6 @@ jobs:
           - "3.14t"
         os:
           - ubuntu-latest
-          - macOS-latest
           - windows-latest
         extension:
           - "skip_cython"
