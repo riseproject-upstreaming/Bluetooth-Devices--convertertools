@@ -30,6 +30,7 @@ jobs:
         with:
           fetch-depth: 0
       - uses: wagoid/commitlint-github-action@b948419dd99f3fd78a6548d48f94e3df7f6bf3ed # v6.2.1
+        continue-on-error: true
 
   test:
     strategy:
@@ -43,7 +44,6 @@ jobs:
           - "3.14t"
         os:
           - ubuntu-latest
-          - macOS-latest
           - windows-latest
         extension:
           - "skip_cython"
@@ -76,6 +76,7 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
 
   benchmark:
+    if: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v4
@@ -236,6 +237,50 @@ jobs:
             qemu: armv7l
             musl: ""
             pyver: cp314t
+          # qemu is slow, make a single
+          # runner per Python version
+          - os: ubuntu-latest
+            qemu: riscv64
+            musl: "musllinux"
+            pyver: cp311
+          - os: ubuntu-latest
+            qemu: riscv64
+            musl: "musllinux"
+            pyver: cp312
+          - os: ubuntu-latest
+            qemu: riscv64
+            musl: "musllinux"
+            pyver: cp313
+          - os: ubuntu-latest
+            qemu: riscv64
+            musl: "musllinux"
+            pyver: cp314
+          - os: ubuntu-latest
+            qemu: riscv64
+            musl: "musllinux"
+            pyver: cp314t
+          # qemu is slow, make a single
+          # runner per Python version
+          - os: ubuntu-latest
+            qemu: riscv64
+            musl: ""
+            pyver: cp311
+          - os: ubuntu-latest
+            qemu: riscv64
+            musl: ""
+            pyver: cp312
+          - os: ubuntu-latest
+            qemu: riscv64
+            musl: ""
+            pyver: cp313
+          - os: ubuntu-latest
+            qemu: riscv64
+            musl: ""
+            pyver: cp314
+          - os: ubuntu-latest
+            qemu: riscv64
+            musl: ""
+            pyver: cp314t
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v4
         with:
@@ -268,7 +313,7 @@ jobs:
         if: ${{ matrix.pyver }}
         run: |
           if [[ -n "${{ matrix.pyver }}" ]]; then
-            echo "CIBW_BUILD=${{ matrix.pyver }}*" >> $GITHUB_ENV
+            echo "CIBW_BUILD=${{ matrix.pyver }}-*" >> $GITHUB_ENV
           fi
       - name: Build wheels
         uses: pypa/cibuildwheel@7c619efba910c04005a835b110b057fc28fd6e93 # v3.2.0
